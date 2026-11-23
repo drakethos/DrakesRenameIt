@@ -1,6 +1,7 @@
 {
   "name": "X-EQ-05 every slot filled, inventory held open for a look (hover the slots)",
   "description": "Sheet: X-EQ. Same as X-EQ-04, then holds the inventory open for five minutes so someone (or Claude with computer use) can hover each slot and look at the tooltip. Not part of the regression.",
+  "manualOnly": true,
   "steps": [
     {
       "do": "give",

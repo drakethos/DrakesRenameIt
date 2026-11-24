@@ -28,7 +28,8 @@ namespace DrakeRenameit
 {
     [BepInPlugin(GUID, ModName, Version)]
     [BepInDependency(Main.ModGuid)]
-    [BepInDependency(CustomizeLibsPlugin.GUID)]
+    // DrakeModsLibs is compiled into this mod. Soft: loads the Libs settings plugin (and an old standalone Libs) first.
+    [BepInDependency(CustomizeLibsPlugin.GUID, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(CompatibilityManager.SoftGuids.WardIsLove, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(CompatibilityManager.SoftGuids.ProtectiveWards, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(CompatibilityManager.SoftGuids.ArcaneWard, BepInDependency.DependencyFlags.SoftDependency)]
@@ -104,6 +105,7 @@ namespace DrakeRenameit
 
         private void Awake()
         {
+            DrakeModsLibs.DrakeLibs.Attach(this);
             RenameitConfig.Log = Logger;
             MigrateConfigFromOldGuid();
             // BepInEx rewrites the whole .cfg on every Bind by default (76 entries here): batch into one save.

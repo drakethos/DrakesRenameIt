@@ -106,6 +106,7 @@ namespace DrakeRenameit
         private void Awake()
         {
             DrakeModsLibs.DrakeLibs.Attach(this);
+            DrakeModsLibs.DrakeLibs.Use(DrakeModsLibs.LibsFeature.ItemDisplay | DrakeModsLibs.LibsFeature.ItemLook | DrakeModsLibs.LibsFeature.Stacks | DrakeModsLibs.LibsFeature.InventoryMenu);
             RenameitConfig.Log = Logger;
             MigrateConfigFromOldGuid();
             // BepInEx rewrites the whole .cfg on every Bind by default (76 entries here): batch into one save.

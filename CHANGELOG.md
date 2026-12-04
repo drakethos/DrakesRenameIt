@@ -1,3 +1,8 @@
+- Version 1.0.3 (DrakesRenameItLegacy)
+  - **Fix: server config sync is back.** Sections 01-10 are server-synced again (embedded ServerSync, `LockSyncedConfig` on by default), so a client's own cfg can no longer override the server's settings such as the unlock cost. The ServerSync build now in use no longer reads `ZRoutedRpc.Everybody` as a static field, which is what threw `MissingFieldException` on setting changes.
+  - **Fix: blank paper opened the old wood menu.** Using a blank paper now opens the Rename tab (the Item Workshop panel) instead of the old popup.
+  - **Fix: written pages open on Rename.** Editing the text is the default; Paper is the secondary tab. Printed copies still open on Paper.
+
 - Version 1.0.0 (DrakesRenameItLegacy)
   - **New mod, forked from DrakesRenameIt v1.3.2.** A standalone, deliberately minimal mono mod: no DrakeModsLibs dependency (the naming/tag/display engine, Paper's Forge-loaded assets, and the Item Workshop UI are vendored into this one DLL — see `Vendor/README.md`), no shared tabs or any other integration with other Drakes mods, no world-hover text, no Quick Settings cogwheel, no piece renaming / animals / books. Rename + Paper only, for isolating whether a reported mod incompatibility was caused by Libs or a cross-mod hook rather than the core logic.
   - **New: `PaperFeatureEnabled` config** (`UI-NotSynced`, per-client, needs a restart) — skips Paper registration entirely at startup, distinct from `PaperEnabled` which only toggles craftability. For A/B-testing the Paper feature against a suspected incompatibility.

@@ -150,7 +150,7 @@ internal static class RenameItLibsBridge
 
                 show: ShowRenameTab,
 
-                claimDefault: _ => false,
+                claimDefault: ClaimRenameDefault,
 
                 hide: HideRenameTab,
 
@@ -195,6 +195,10 @@ internal static class RenameItLibsBridge
     }
 
 
+
+    /// <summary>Written (template) pages open on Rename — editing the text is the main job; Paper is the secondary tab.</summary>
+    static bool ClaimRenameDefault(ItemDrop.ItemData item) =>
+        PaperItem.IsWrittenPaper(item) && !PaperCopyMark.IsCopy(item);
 
     static bool ClaimPaperDefault(ItemDrop.ItemData item) =>
 

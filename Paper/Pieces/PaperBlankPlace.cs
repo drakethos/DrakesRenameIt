@@ -233,7 +233,17 @@ internal static class PaperBlankPlace
             return;
         }
 
-        // Action menu is the rename/write hub for blank paper.
+        // Rename tab (new Workshop panel, or the classic menu when the toolkit is off) is the rename/write hub for blank paper.
+        try
+        {
+            if (DrakeModsLibs.UI.DrakeTabHost.OpenForItem(item, global::DrakeRenameit.Integration.RenameItLibsBridge.TabId))
+                return;
+        }
+        catch (Exception ex)
+        {
+            Debug.LogWarning($"[DrakesRenameit] Blank paper tab open failed, using classic menu: {ex.GetType().Name}: {ex.Message}");
+        }
+
         UIPanels.OpenActionMenu(item);
     }
 

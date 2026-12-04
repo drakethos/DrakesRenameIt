@@ -1,3 +1,9 @@
+- Version 1.0.4
+  - **Replaces 1.0.3.** That package was built from the 1.0.0 line, so it dropped 1.0.1 (other-mod safety) and 1.0.2 (ZenItemStands names). 1.0.4 keeps those and adds the two fixes below.
+  - **Fix: server config sync is back.** Sections 01-10 are server-synced again (embedded ServerSync, `LockSyncedConfig` on by default), so a client's own cfg can no longer override the server's settings such as the unlock cost. The ServerSync build now in use no longer reads `ZRoutedRpc.Everybody` as a static field, which is what threw `MissingFieldException` on setting changes.
+  - **Fix: blank paper opened the old wood menu.** Using a blank paper now opens the Rename tab (the Item Workshop panel) instead of the old popup.
+  - **Fix: written pages open on Rename.** Editing the text is the default; Paper is the secondary tab. Printed copies still open on Paper.
+
 - Version 1.0.2
   - **ZenItemStands:** a renamed item placed on a stand through ZenItemStands' container now shows its RenameIt name. ZenItemStands rebuilds the stand's hover text from the base item name; RenameIt now reads the item saved on the stand and swaps in the rename (never twice, so a name like "Stone Axe of Bob" stays as is).
   - Tests: `DrakesRenameItLegacy-ZenItemStands/Z-01` (needs ZenItemStands) and `X-32`.

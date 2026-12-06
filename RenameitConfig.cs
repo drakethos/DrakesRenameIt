@@ -87,6 +87,7 @@ public static class RenameitConfig
     private static ConfigEntry<string> _serverDefaultMenuOpenModifier = default!;
     private static ConfigEntry<bool> _unlockCostEnabled = default!;
     private static ConfigEntry<string> _unlockCost = default!;
+    private static ConfigEntry<bool> _unlockCostFreeResources = default!;
     private static ConfigEntry<bool> _showItemStandItemNameWhenNoAccess = default!;
     private static ConfigEntry<bool> _durabilityModifierEnabled = default!;
     private static ConfigEntry<string> _durabilityUnbrokenLabel = default!;
@@ -286,6 +287,9 @@ public static class RenameitConfig
 
     /// <summary>Comma- or semicolon-separated list: <c>ItemPrefabName:amount</c> (e.g. <c>Coins:4</c>, <c>Coal:10</c>) or <c>$item_token:amount</c>. Resolved via the game ObjectDB when running.</summary>
     public static string UnlockCost => _unlockCost.Value;
+
+    /// <summary>When true, resource items (<c>ItemType.Material</c>: Wood, Coal, Stone, ores...) never need the unlock cost. Paper is always exempt regardless of this setting.</summary>
+    public static bool UnlockCostFreeResources => _unlockCostFreeResources.Value;
 
     /// <summary>
     /// When true, item stands in warded/private areas keep the "no access" line, but also show the stand's item name on the hover label.
@@ -669,6 +673,12 @@ public static class RenameitConfig
             "UnlockCost",
             "Coins:5",
             "Comma or semicolon separated: PrefabName:amount (e.g. Coins:4, Coal:10) or $item_token:amount. Uses player inventory. Paid once per stack via the Unlock button in the action menu. Skipped when DevCommands nocost is on.");
+
+        _unlockCostFreeResources = _drakeConfigSync.BindSynced(config, 
+            SectionUnlockCost, DisplayUnlockCost,
+            "UnlockCostFreeResources",
+            true,
+            "If true, resource items (Wood, Coal, Stone, ores and other crafting materials) need no unlock cost and can be renamed right away. Only applies when UnlockCostEnabled is on. Paper never has an unlock cost, whatever this is set to.");
 
         // --- Limits ---
         _nameCharLimit = _drakeConfigSync.BindSynced(config, 

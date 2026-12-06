@@ -233,9 +233,8 @@ public static class RenamePermissionManager
 
         if (_ignoreUnlockRequirementDepth == 0 &&
             RenameUnlockCost.UnlockCostApplies() &&
-            !DrakeRenameit.IsRenameUnlocked(item) &&
-            !PaperItem.IsWrittenPaper(item) &&
-            !PaperItem.IsBlankPaper(item))
+            !DrakeRenameit.IsUnlockCostExempt(item) &&
+            !DrakeRenameit.IsRenameUnlocked(item))
         {
             var r = RenameDenialReason.UnlockCostRequired;
             if (logDenied)

@@ -618,7 +618,7 @@ public static class RenameitConfig
             "Coins:5",
             "Comma or semicolon separated: PrefabName:amount (e.g. Coins:4, Coal:10) or $item_token:amount. Uses player inventory. Paid once per stack via the Unlock button in the action menu. Skipped when DevCommands nocost is on.");
 
-        _unlockCostFreeResources = LocalBind(config, 
+        _unlockCostFreeResources = _drakeConfigSync.BindSynced(config, 
             SectionUnlockCost, DisplayUnlockCost,
             "UnlockCostFreeResources",
             true,

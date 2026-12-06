@@ -227,6 +227,7 @@ Settings live in `BepInEx/config/` (e.g. `com.drakemods.renameit.cfg`; older ins
 
 - **UnlockCostEnabled** — When on (and **UnlockCost** parses to at least one item), each stack must be unlocked once before rename/description/crafted-by edits. Pay from inventory via **Unlock** in the action menu. Elevated players skip when **AllowAdminOverride** applies. Stacks already customized before unlock existed are grandfathered (unlock flag written once).
 - **UnlockCost** — Comma- or semicolon-separated `PrefabName:amount` (e.g. `Coins:5`, `Coal:10`) or `$item_token:amount`. Invalid or empty cost is ignored.
+- **UnlockCostFreeResources** — When on (default), resource items (Wood, Coal, Stone, ores, and other crafting materials) skip the unlock cost. Paper never has an unlock cost, regardless of this setting.
 
 #### Limits (server-synced)
 

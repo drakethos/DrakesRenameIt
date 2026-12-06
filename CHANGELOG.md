@@ -1,3 +1,7 @@
+- Unreleased: paper unlock fix
+  - **Fix: paper never has an unlock cost.** Blank, Written and Printed paper are made to be written on, so they are always free to write on. This is fixed, not a setting. Before, Printed paper could still show the Unlock button and ask for the cost. The lock icon, the Unlock button, the unlock confirmation and the permission check now all treat paper as already unlocked.
+  - **New: `UnlockCostFreeResources`** (`07 UnlockCost`, default on). When on, resource items (Wood, Coal, Stone, ores and other crafting materials) need no unlock cost. Only applies when `UnlockCostEnabled` is on. Other item categories are not covered yet; they need more testing first.
+
 - 1.5 line (books, unreleased)
   - Beta line on top of 1.4.0-beta.8. `BooksEnabled` (section 14 Books) turns all of it off.
   - **New: books.** Craft a Book (paper + leather scraps) and read it in a two-page window; the maker can edit it with rich text and add pages. Place a book on a table or the floor with the hammer (Furniture, Book).

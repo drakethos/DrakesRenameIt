@@ -1,3 +1,7 @@
+- Unreleased: paper unlock fix
+  - **Fix: paper never has an unlock cost.** Blank, Written and Printed paper are made to be written on, so they are always free to write on. This is fixed, not a setting. Before, Printed paper could still show the Unlock button and ask for the cost. The lock icon, the Unlock button, the unlock confirmation and the permission check now all treat paper as already unlocked.
+  - **New: `UnlockCostFreeResources`** (`07 UnlockCost`, default on). When on, resource items (Wood, Coal, Stone, ores and other crafting materials) need no unlock cost. Only applies when `UnlockCostEnabled` is on. Other item categories are not covered yet; they need more testing first.
+
 - Version 1.4.0-beta.9
   - Beta. Requires **DrakeModsLibs 1.0.7**. Brings in the 1.3.3 fixes:
   - **Defensive against other mods (ModGuard).** Each Harmony patch class is applied on its own, errors in hooked methods name the mod they came from, and `BepInEx/DrakeMods-compat-report.txt` lists the methods RenameIt shares with other mods. Send that file with `LogOutput.log` when reporting a conflict.

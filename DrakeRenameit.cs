@@ -201,6 +201,9 @@ namespace DrakeRenameit
         /// </summary>
         public static bool IsRenameUnlocked(ItemDrop.ItemData? item)
         {
+            if (IsUnlockCostExempt(item))
+                return true;
+
             if (item?.m_customData == null)
                 return false;
 
@@ -218,6 +221,20 @@ namespace DrakeRenameit
             }
 
             return hasFlag;
+        }
+
+        /// <summary>
+        /// Items that never pay the unlock cost. Paper (blank, written, printed) is made to be written on, so it is always free
+        /// (fixed, not configurable). Resources (Wood, Coal, ...) are free only when <see cref="RenameitConfig.UnlockCostFreeResources"/> is on.
+        /// </summary>
+        public static bool IsUnlockCostExempt(ItemDrop.ItemData? item)
+        {
+            if (item?.m_shared == null)
+                return false;
+            if (PaperItem.IsAnyPaper(item))
+                return true;
+            return RenameitConfig.UnlockCostFreeResources &&
+                   item.m_shared.m_itemType == ItemDrop.ItemData.ItemType.Material;
         }
 
         internal static void SetRenameUnlocked(ItemDrop.ItemData item)

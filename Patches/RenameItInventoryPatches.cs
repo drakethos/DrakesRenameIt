@@ -95,7 +95,8 @@ public static class RenameItInventoryPatches
 
                 if (newItem != null)
                 {
-                    foreach (var kv in oldItem.m_customData)
+                    // Snapshot: some packs upgrade in place, so both items can share one dictionary.
+                    foreach (var kv in oldItem.m_customData.ToList())
                         newItem.m_customData[kv.Key] = kv.Value;
                 }
             }

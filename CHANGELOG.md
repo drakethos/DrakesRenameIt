@@ -1,4 +1,5 @@
 - Version 1.0.6
+  - **Fix: error after upgrading an item in some modpacks** (`Collection was modified` in the upgrade copy).
   - **Quieter compatibility report.** `BepInEx/DrakeMods-compat-report.txt` is now written only when something actually goes wrong, and no longer marks shared methods as `[RISK]`.
   - **Fix: placed paper is no longer removed if another mod skips creating it.**
 

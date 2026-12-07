@@ -1,0 +1,36 @@
+{
+  "name": "X-34 problem report only when something goes wrong",
+  "description": "A healthy launch leaves no report; a patch failure writes one with background.",
+  "steps": [
+    {
+      "do": "hook",
+      "name": "renameit.problemReport",
+      "expect": "none",
+      "label": "healthy launch: no report file"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.fakeProblem",
+      "expect": true,
+      "label": "report a made-up patch failure"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.problemReport",
+      "contains": "made-up test problem",
+      "label": "the report has the error"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.problemReport",
+      "contains": "Loaded BepInEx plugins",
+      "label": "and the plugin list"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.problemReport",
+      "notContains": "[RISK]",
+      "label": "no RISK tags"
+    }
+  ]
+}

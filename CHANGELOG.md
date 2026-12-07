@@ -1,3 +1,7 @@
+- Version 1.0.6
+  - **Quieter compatibility report.** `BepInEx/DrakeMods-compat-report.txt` is now written only when something actually goes wrong, and no longer marks shared methods as `[RISK]`.
+  - **Fix: placed paper is no longer removed if another mod skips creating it.**
+
 - Version 1.0.5
   - **Fix: paper never has an unlock cost.** Blank, Written and Printed paper are made to be written on, so they are always free to write on. This is fixed, not a setting. Before, Printed paper could still show the Unlock button and ask for the cost. The lock icon, the Unlock button, the unlock confirmation and the permission check now all treat paper as already unlocked.
   - **New: `UnlockCostFreeResources`** (`07 UnlockCost`, server-synced, default off). By default resources pay the unlock cost like other items. When on, resource items (Wood, Coal, Stone, ores and other crafting materials) need no unlock cost. Only applies when `UnlockCostEnabled` is on. Other item categories are not covered yet; they need more testing first.

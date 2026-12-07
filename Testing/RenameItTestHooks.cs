@@ -634,6 +634,23 @@ internal static class RenameItTestHooks
 
     static bool ForeignGateBlock() => false;
 
+    // ---------- problem report
+
+    [TestHook("renameit.problemReport")]
+    static string ProblemReport(Dictionary<string, object?> args)
+    {
+        var path = System.IO.Path.Combine(BepInEx.Paths.BepInExRootPath, DrakeModsLibs.Defense.ModGuard.ReportFileName);
+        return System.IO.File.Exists(path) ? System.IO.File.ReadAllText(path) : "none";
+    }
+
+    /// <summary>Report a made-up patch failure, to check that a real one writes the report.</summary>
+    [TestHook("renameit.fakeProblem")]
+    static bool FakeProblem(Dictionary<string, object?> args)
+    {
+        DrakeModsLibs.Defense.ModGuard.PatchFailed("TestLab.fakeProblem", new InvalidOperationException("made-up test problem"));
+        return true;
+    }
+
     // ---------- paper
 
     [TestHook("renameit.isWritten")]

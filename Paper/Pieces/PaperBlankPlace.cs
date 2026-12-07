@@ -675,9 +675,10 @@ internal static class PaperBlankPlace
 
         [HarmonyPostfix]
         [HarmonyPatch(typeof(ZNetScene), "CreateObject", new[] { typeof(ZDO) })]
-        private static void CreateObject_Postfix(ZDO zdo, GameObject __result)
+        private static void CreateObject_Postfix(ZDO zdo, GameObject __result, bool __runOriginal)
         {
-            if (__result != null || zdo == null || ZNetScene.instance == null)
+            // Another mod skipped the create: nothing failed, so never delete the player's paper for it.
+            if (!__runOriginal || __result != null || zdo == null || ZNetScene.instance == null)
                 return;
 
             GameObject? prefab;

@@ -10,6 +10,12 @@
       "args": { "target": "stand" },
       "contains": "InvalidOperationException",
       "label": "the probe's postfix threw inside GetHoverText"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.problemReport",
+      "expect": "none",
+      "label": "another mod's own error writes no report"
     }
   ],
   "asserts": [

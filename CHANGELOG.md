@@ -1,6 +1,6 @@
 - Version 1.0.5
   - **Fix: paper never has an unlock cost.** Blank, Written and Printed paper are made to be written on, so they are always free to write on. This is fixed, not a setting. Before, Printed paper could still show the Unlock button and ask for the cost. The lock icon, the Unlock button, the unlock confirmation and the permission check now all treat paper as already unlocked.
-  - **New: `UnlockCostFreeResources`** (`07 UnlockCost`, default on). When on, resource items (Wood, Coal, Stone, ores and other crafting materials) need no unlock cost. Only applies when `UnlockCostEnabled` is on. Other item categories are not covered yet; they need more testing first.
+  - **New: `UnlockCostFreeResources`** (`07 UnlockCost`, server-synced, default off). By default resources pay the unlock cost like other items. When on, resource items (Wood, Coal, Stone, ores and other crafting materials) need no unlock cost. Only applies when `UnlockCostEnabled` is on. Other item categories are not covered yet; they need more testing first.
 
 - Version 1.0.4
   - **Replaces 1.0.3.** That package was built from the 1.0.0 line, so it dropped 1.0.1 (other-mod safety) and 1.0.2 (ZenItemStands names). 1.0.4 keeps those and adds the two fixes below.

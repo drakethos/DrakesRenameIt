@@ -1,0 +1,300 @@
+{
+  "name": "X-33 unlock cost: paper always free, resources optional",
+  "description": "Sheet: CONFIGS 07 UnlockCost. UnlockCostFreeResources on and off.",
+  "steps": [
+    {
+      "do": "setConfig",
+      "values": {
+        "07 UnlockCost/UnlockCostEnabled": "true",
+        "07 UnlockCost/UnlockCost": "Coins:5",
+        "07 UnlockCost/UnlockCostFreeResources": "true",
+        "05 General/AllowRenameUnownedItems": "true"
+      }
+    },
+    "writePage(\"Free Page\")",
+    {
+      "do": "give",
+      "prefab": "Drakes_PieceOfPaper",
+      "count": 3
+    },
+    {
+      "do": "hook",
+      "name": "renameit.copy",
+      "args": {
+        "prefab": "Drakes_Paper_Written",
+        "match": "Free Page",
+        "copies": 2,
+        "immutable": true
+      },
+      "expect": true,
+      "label": "print a stack",
+      "stop": true
+    },
+    {
+      "do": "craft",
+      "prefab": "AxeStone"
+    },
+    {
+      "do": "give",
+      "prefab": "Wood",
+      "count": 5
+    },
+    {
+      "do": "give",
+      "prefab": "Coins",
+      "count": 10
+    },
+    {
+      "do": "hook",
+      "name": "renameit.denial",
+      "args": {
+        "prefab": "AxeStone",
+        "op": "name"
+      },
+      "expect": "UnlockCostRequired",
+      "label": "control: the cost gate is live for a weapon"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.isUnlocked",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": true,
+      "label": "resources free: Wood counts as unlocked"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.showsUnlock",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": false,
+      "label": "resources free: no Unlock button on Wood"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.denial",
+      "args": {
+        "prefab": "Wood",
+        "op": "name"
+      },
+      "expect": "None",
+      "label": "resources free: Wood can be renamed"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.unlock",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": false,
+      "label": "resources free: nothing to pay"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.stackSizes",
+      "args": {
+        "prefab": "Coins"
+      },
+      "expect": "10",
+      "label": "no coins spent"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.isUnlocked",
+      "args": {
+        "prefab": "Drakes_PieceOfPaper"
+      },
+      "expect": true,
+      "label": "blank paper counts as unlocked (resources free)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.showsUnlock",
+      "args": {
+        "prefab": "Drakes_PieceOfPaper"
+      },
+      "expect": false,
+      "label": "no Unlock button on blank paper (resources free)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.isUnlocked",
+      "args": {
+        "prefab": "Drakes_Paper_Written"
+      },
+      "expect": true,
+      "label": "written paper counts as unlocked (resources free)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.showsUnlock",
+      "args": {
+        "prefab": "Drakes_Paper_Written"
+      },
+      "expect": false,
+      "label": "no Unlock button on written paper (resources free)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.isUnlocked",
+      "args": {
+        "prefab": "Drakes_Paper_Print"
+      },
+      "expect": true,
+      "label": "printed paper counts as unlocked (resources free)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.showsUnlock",
+      "args": {
+        "prefab": "Drakes_Paper_Print"
+      },
+      "expect": false,
+      "label": "no Unlock button on printed paper (resources free)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.denial",
+      "args": {
+        "prefab": "Drakes_PieceOfPaper",
+        "op": "name"
+      },
+      "expect": "None",
+      "label": "blank paper is not gated (resources free)"
+    },
+    {
+      "do": "setConfig",
+      "values": {
+        "07 UnlockCost/UnlockCostFreeResources": "false"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "renameit.isUnlocked",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": false,
+      "label": "resources cost: Wood is locked"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.showsUnlock",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": true,
+      "label": "resources cost: Unlock offered on Wood"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.denial",
+      "args": {
+        "prefab": "Wood",
+        "op": "name"
+      },
+      "expect": "UnlockCostRequired",
+      "label": "resources cost: Wood is gated"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.isUnlocked",
+      "args": {
+        "prefab": "Drakes_PieceOfPaper"
+      },
+      "expect": true,
+      "label": "blank paper counts as unlocked (resources cost)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.showsUnlock",
+      "args": {
+        "prefab": "Drakes_PieceOfPaper"
+      },
+      "expect": false,
+      "label": "no Unlock button on blank paper (resources cost)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.isUnlocked",
+      "args": {
+        "prefab": "Drakes_Paper_Written"
+      },
+      "expect": true,
+      "label": "written paper counts as unlocked (resources cost)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.showsUnlock",
+      "args": {
+        "prefab": "Drakes_Paper_Written"
+      },
+      "expect": false,
+      "label": "no Unlock button on written paper (resources cost)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.isUnlocked",
+      "args": {
+        "prefab": "Drakes_Paper_Print"
+      },
+      "expect": true,
+      "label": "printed paper counts as unlocked (resources cost)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.showsUnlock",
+      "args": {
+        "prefab": "Drakes_Paper_Print"
+      },
+      "expect": false,
+      "label": "no Unlock button on printed paper (resources cost)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.denial",
+      "args": {
+        "prefab": "Drakes_PieceOfPaper",
+        "op": "name"
+      },
+      "expect": "None",
+      "label": "blank paper is not gated (resources cost)"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.unlock",
+      "args": {
+        "prefab": "Wood"
+      },
+      "expect": true,
+      "label": "resources cost: pay for Wood"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.stackSizes",
+      "args": {
+        "prefab": "Coins"
+      },
+      "expect": "5",
+      "label": "5 coins spent"
+    },
+    {
+      "do": "hook",
+      "name": "renameit.denial",
+      "args": {
+        "prefab": "Wood",
+        "op": "name"
+      },
+      "expect": "None",
+      "label": "paid Wood can be renamed"
+    }
+  ],
+  "asserts": [
+    {
+      "check": "noErrors",
+      "source": "DrakesRenameitLegacy"
+    }
+  ]
+}

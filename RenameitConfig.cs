@@ -13,7 +13,7 @@ namespace DrakeRenameit;
 public static class RenameitConfig
 {
     /// <summary>Gameplay sections 01–10: every entry uses <see cref="BindSynced"/> and is covered by <see cref="LockSyncedConfig"/>. Section 11 is client-only.</summary>
-    private const int ExpectedSyncedEntryCount = 59;
+    private const int ExpectedSyncedEntryCount = 60;
 
     internal static ManualLogSource? Log { get; set; }
     // Config file sections use numeric prefixes so Configuration Manager's alphabetical sort matches tab order.
@@ -621,7 +621,7 @@ public static class RenameitConfig
         _unlockCostFreeResources = _drakeConfigSync.BindSynced(config, 
             SectionUnlockCost, DisplayUnlockCost,
             "UnlockCostFreeResources",
-            true,
+            false,
             "If true, resource items (Wood, Coal, Stone, ores and other crafting materials) need no unlock cost and can be renamed right away. Only applies when UnlockCostEnabled is on. Paper never has an unlock cost, whatever this is set to.");
 
         // --- Limits ---

@@ -786,6 +786,39 @@ T('X-32', 'a rename that contains the base name is shown once on a stand', [
     H('standHover', label='and only once', notContains='of Bob of Bob', target='stand'),
 ], desc='Guard for the container-stand hover fix (DrakeModsLibs 1.0.7): a vanilla stand already shows the rename, so it must not be rewritten again.')
 
+def paperFree(when):
+    out = []
+    for prefab, kind in (('Drakes_PieceOfPaper', 'blank'), ('Drakes_Paper_Written', 'written'), ('Drakes_Paper_Print', 'printed')):
+        out += [H('isUnlocked', True, f'{kind} paper counts as unlocked ({when})', prefab=prefab),
+                H('showsUnlock', False, f'no Unlock button on {kind} paper ({when})', prefab=prefab)]
+    return out + [H('denial', 'None', f'blank paper is not gated ({when})', prefab='Drakes_PieceOfPaper', op='name')]
+
+T('X-33', 'unlock cost: paper always free, resources optional', [
+    C({'07 UnlockCost/UnlockCostEnabled': 'true', '07 UnlockCost/UnlockCost': 'Coins:5',
+       '07 UnlockCost/UnlockCostFreeResources': 'true', '05 General/AllowRenameUnownedItems': 'true'}),
+    U('writePage', text='Free Page'),
+    give('Drakes_PieceOfPaper', 3),
+    H('copy', True, 'print a stack', stop=True, prefab='Drakes_Paper_Written', match='Free Page', copies=2, immutable=True),
+    give('AxeStone', crafter='me'),
+    give('Wood', 5),
+    give('Coins', 10),
+    H('denial', 'UnlockCostRequired', 'control: the cost gate is live for a weapon', prefab='AxeStone', op='name'),
+    H('isUnlocked', True, 'resources free: Wood counts as unlocked', prefab='Wood'),
+    H('showsUnlock', False, 'resources free: no Unlock button on Wood', prefab='Wood'),
+    H('denial', 'None', 'resources free: Wood can be renamed', prefab='Wood', op='name'),
+    H('unlock', False, 'resources free: nothing to pay', prefab='Wood'),
+    H('stackSizes', '10', 'no coins spent', prefab='Coins'),
+    *paperFree('resources free'),
+    C({'07 UnlockCost/UnlockCostFreeResources': 'false'}),
+    H('isUnlocked', False, 'resources cost: Wood is locked', prefab='Wood'),
+    H('showsUnlock', True, 'resources cost: Unlock offered on Wood', prefab='Wood'),
+    H('denial', 'UnlockCostRequired', 'resources cost: Wood is gated', prefab='Wood', op='name'),
+    *paperFree('resources cost'),
+    H('unlock', True, 'resources cost: pay for Wood', prefab='Wood'),
+    H('stackSizes', '5', '5 coins spent', prefab='Coins'),
+    H('denial', 'None', 'paid Wood can be renamed', prefab='Wood', op='name'),
+], sheet='CONFIGS 07 UnlockCost', desc='UnlockCostFreeResources on and off.')
+
 T('SM-008', 'changes survive logging out and back in', [
     PIN_FLAT,
     U('craftRenamed', text='Saved Axe', desc='Saved desc'),

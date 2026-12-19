@@ -213,7 +213,7 @@
     <MakeDir Directories="$(ThunderstoreFolder)\plugins\Assets\Localization" />
     <Copy SourceFiles="@(LocalizationJson)" DestinationFolder="$(ThunderstoreFolder)\plugins\Assets\Localization" SkipUnchangedFiles="true" />
     <!-- Zip with forward slashes (Thunderstore / unix). Compress-Archive uses backslashes and Gale flattens folders. -->
-    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;$(PosixZipScript)&quot; -SourceDir &quot;$(ThunderstoreFolder)&quot; -ZipPath &quot;$(ZipOutput)&quot;" Condition="'$(CI_SKIP_POST_BUILD)' == '' and '$(PosixZipScript)' != '' and Exists('$(PosixZipScript)')" />
+    <Exec Command="$(DrakePython) &quot;$(DrakeBuildPy)&quot; posix-zip -SourceDir &quot;$(ThunderstoreFolder)&quot; -ZipPath &quot;$(ZipOutput)&quot;" Condition="'$(CI_SKIP_POST_BUILD)' == '' and '$(PosixZipScript)' != '' and Exists('$(PosixZipScript)')" />
   </Target>
   <ItemGroup>
     <Content Include="CHANGELOG.md">

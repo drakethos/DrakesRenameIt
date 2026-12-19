@@ -76,7 +76,7 @@ internal static class PaperWallSession
             if (!PaperCopyMark.IsCopy(item) ||
                 RenameitPermission.IsElevatedForOverrides(Player.m_localPlayer))
             {
-                UIPanels.OpenActionMenu(item);
+                global::DrakeRenameit.UI.Toolkit.WorkshopPanel.Show(item);
                 return true;
             }
 

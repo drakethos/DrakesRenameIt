@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Text.RegularExpressions;
-using Jotunn.Managers;
 using UnityEngine;
 
 namespace DrakeRenameit.UI;
@@ -82,7 +81,7 @@ internal static class TooltipRichText
         return sb.ToString();
     }
 
-    /// <summary>Crafted-by display: if the player did not add any color markup, wrap the string in Valheim’s tooltip stat orange (same as <see cref="GUIManager.ValheimOrange"/>).</summary>
+    /// <summary>Crafted-by display: if the player did not add any color markup, wrap the string in Valheim’s tooltip stat orange (same as ValheimOrange).</summary>
     internal static string WrapCraftedByDisplayWithDefaultStatColorIfNeeded(string text)
     {
         if (string.IsNullOrEmpty(text))
@@ -126,22 +125,8 @@ internal static class TooltipRichText
 
     internal static string GetValheimTooltipStatColorOpenTag()
     {
-        try
-        {
-            var g = GUIManager.Instance;
-            if (g != null)
-            {
-                Color c = g.ValheimOrange;
-                return "<color=#" + ColorUtility.ToHtmlStringRGB(c) + ">";
-            }
-        }
-        catch
-        {
-            /* GUIManager / ColorUtility unavailable */
-        }
-
-        // Matches Jotunn “Orange” preset used elsewhere in Drake mods when GUIManager is not ready.
-        return "<color=#ff8800>";
+        // Valheim's tooltip orange (the same value Jotunn's GUIManager.ValheimOrange held).
+        return "<color=#ffa13c>";
     }
 
     private static bool IsHashColorOpenTag(string tag)

@@ -164,7 +164,7 @@ internal static class RenameItTestHooks
     static bool WindowOpen() =>
         global::DrakeRenameit.UI.Toolkit.WorkshopPanel.IsOpen || PaperWallSession.IsActive;
 
-    /// <summary>Close every RenameIt window (Workshop, tab host, wood popups) without saving.</summary>
+    /// <summary>Close every RenameIt window (Workshop, tab host) without saving.</summary>
     [TestHook("renameit.closeWindows")]
     static bool CloseWindows()
     {
@@ -173,7 +173,6 @@ internal static class RenameItTestHooks
         global::DrakeRenameit.UI.Toolkit.AnimalWorkshopPanel.Hide();
         global::DrakeRenameit.UI.Toolkit.PinEditorPanel.Hide();
         DrakeModsLibs.UI.DrakeTabHost.Close();
-        global::DrakeRenameit.UI.UIPanels.CloseAllRenameEditingUi();
         if (PaperWallSession.IsActive)
             PaperWallSession.End();
         return true;

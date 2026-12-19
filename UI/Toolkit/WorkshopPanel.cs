@@ -4,7 +4,6 @@ using System.Linq;
 using DrakeModsLibs.UI;
 using DrakeRenameit.Paper.Items;
 using DrakeRenameit.Permissions;
-using Jotunn.Managers;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -286,7 +285,6 @@ internal sealed class WorkshopPanel
         _undo = null;
         DrakeRenameit.CurrentItem = item;
         DrakeModsLibs.UI.DrakeGuiInput.EnsureBlocked();
-        HideLibsTabStrip();
         _toast.Hide();
         _resetAll.Cancel();
         _screen.RaiseAboveCanvases();
@@ -315,19 +313,6 @@ internal sealed class WorkshopPanel
         DrakeModsLibs.UI.DrakeGuiInput.EnsureUnblocked();
         if (notifyHost)
             DrakeTabHost.Close();
-    }
-
-    /// <summary>
-    /// The shared tab host draws its own Jotunn strip when several mods have a tab. This panel has its own tab row, so
-    /// hide that strip (stopgap until the host itself is UI Toolkit; it's recreated on the next open).
-    /// </summary>
-    static void HideLibsTabStrip()
-    {
-        if (!GUIManager.CustomGUIFront)
-            return;
-        var strip = GUIManager.CustomGUIFront.transform.Find("drake_tab_strip_root");
-        if (strip != null)
-            strip.gameObject.SetActive(false);
     }
 
     // ---------------------------------------------------------------- state -> view

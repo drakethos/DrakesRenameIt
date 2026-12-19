@@ -45,15 +45,9 @@ public static class RenameItInventoryPatches
                             return;
 
                         // Fallback if tab host has no registration (should not happen after bridge Register).
-                        if (DrakeRenameit.ShowUnlockButton(item))
+                        if (DrakeRenameit.ShowUnlockButton(item) || DrakeRenameit.AnyInventoryActionAvailable(item))
                         {
-                            UIPanels.OpenUnlockMenuFromInventory(item);
-                            return;
-                        }
-
-                        if (DrakeRenameit.AnyInventoryActionAvailable(item))
-                        {
-                            UIPanels.OpenActionMenu(item);
+                            global::DrakeRenameit.UI.Toolkit.WorkshopPanel.Show(item);
                             return;
                         }
 

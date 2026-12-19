@@ -270,35 +270,13 @@ internal static class RenameItLibsBridge
 
         var item = ctx.Item;
 
-        // New UI Toolkit Item Workshop (it handles the locked/unlock state itself); old wood popups when the toggle is off.
-        if (RenameitConfig.UseToolkitUi)
-        {
-            WorkshopPanel.Show(item);
-            return;
-        }
-
-        if (DrakeRenameit.ShowUnlockButton(item))
-
-        {
-
-            UIPanels.OpenUnlockMenuFromInventory(item);
-
-            return;
-
-        }
-
-
-
-        UIPanels.OpenActionMenu(item);
-
+        // The Item Workshop (UI Toolkit) handles the locked/unlock state itself.
+        WorkshopPanel.Show(item);
     }
-
-
 
     static void HideRenameTab()
     {
         WorkshopPanel.HideFromHost();
-        UIPanels.HideForTabHost();
     }
 
 

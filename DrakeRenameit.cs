@@ -14,9 +14,7 @@ using DrakeRenameit.Paper.Pieces;
 using DrakeRenameit.Permissions;
 using DrakeRenameit.UI;
 using HarmonyLib;
-using Jotunn;
-using Jotunn.Managers;
-using Jotunn.Utils;
+using DrakesForge.Runtime;
 using UnityEngine;
 using DrakeRenameit.ModText;
 using RenameEvents = global::DrakeRenameit.API.RenameEvents;
@@ -27,7 +25,6 @@ using static DrakeRenameit.RenameitConfig;
 namespace DrakeRenameit
 {
     [BepInPlugin(GUID, ModName, Version)]
-    [BepInDependency(Main.ModGuid)]
     [BepInDependency(CustomizeLibsPlugin.GUID)]
     [BepInDependency(CompatibilityManager.SoftGuids.WardIsLove, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(CompatibilityManager.SoftGuids.ProtectiveWards, BepInDependency.DependencyFlags.SoftDependency)]
@@ -35,7 +32,6 @@ namespace DrakeRenameit
     [BepInDependency(CompatibilityManager.SoftGuids.LockSmith, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(CompatibilityManager.SoftGuids.ExtraSlots, BepInDependency.DependencyFlags.SoftDependency)]
     [BepInDependency(CompatibilityManager.SoftGuids.SeneaL, BepInDependency.DependencyFlags.SoftDependency)]
-    [NetworkCompatibility(CompatibilityLevel.EveryoneMustHaveMod, VersionStrictness.Minor)]
     public partial class DrakeRenameit : BaseUnityPlugin
     {
         public const string DrakeNewName = DrakeCustomDataKeys.Rename;
@@ -112,6 +108,8 @@ namespace DrakeRenameit
             try { Bind(Config); }
             finally { Config.SaveOnConfigSet = saveOnSet; }
             Config.Save();
+            // Forge (compiled in) must make Valheim's assets loadable before its loader starts: from Awake.
+            ForgeContent.Init();
             RenameItLocalization.Init(this, Logger);
             ExcludedCategoryReferenceWriter.EnsureGenerated();
             try
@@ -165,7 +163,6 @@ namespace DrakeRenameit
                 return;
             if (global::DrakeRenameit.UI.Toolkit.PinEditorPanel.TryHandleEscape())
                 return;
-            UIPanels.TryHandleEscape();
         }
 
         public static string GetPropperName(ItemDrop.ItemData? item) => CustomizeLibsAPI.GetProperName(item);
@@ -427,42 +424,6 @@ namespace DrakeRenameit
         public static string getPropperDesc(ItemDrop.ItemData? item, String defaultDesc) =>
             CustomizeLibsAPI.GetProperDescription(item, defaultDesc);
 
-        public static void OpenRename(ItemDrop.ItemData? item)
-        {
-            if (InventoryGui.instance == null) return;
-            if (item == null) return;
-            CurrentItem = item;
-            UIPanels.ClearPendingFieldResets();
-            if (UIPanels.InputNamePanel == null)
-            {
-                UIPanels.CreateRenameInput();
-            }
-
-            string startName = GetPropperName(item);
-            UIPanels.RenameNameInput!.text = startName;
-
-            UIPanels.InputNamePanel!.SetActive(true);
-            UIPanels.EnsureInputBlocked();
-        }
-
-        public static void OpenRewriteDesc(ItemDrop.ItemData? item)
-        {
-            if (InventoryGui.instance == null) return;
-            if (item == null) return;
-            CurrentItem = item;
-            UIPanels.ClearPendingFieldResets();
-            if (UIPanels.InputDescPanel == null)
-            {
-                UIPanels.CreateRenameDescInput();
-            }
-
-            string startDesc = getPropperDesc(item);
-            UIPanels.RenameDescInput!.text = startDesc;
-
-            UIPanels.InputDescPanel!.SetActive(true);
-            UIPanels.EnsureInputBlocked();
-        }
-
         public static void RenameItem(String name)
         {
             if (CurrentItem == null) return;
@@ -538,153 +499,6 @@ namespace DrakeRenameit
             }
         }
 
-
-        public static void ApplyRewriteDesc(string newDesc)
-        {
-            if (CurrentItem == null) return;
-            if (!IsEditableItemContext(CurrentItem))
-            {
-                ValheimHudMessage.Show(Player.m_localPlayer, MessageHud.MessageType.Center,
-                    T(LKeys.MsgItemNotInInventoryApply));
-                UIPanels.CloseAllRenameEditingUi();
-                return;
-            }
-
-            if (PaperItem.IsBlankPaper(CurrentItem))
-            {
-                if (string.IsNullOrWhiteSpace(newDesc))
-                {
-                    UIPanels.InputDescPanel!.SetActive(false);
-                    UIPanels.OpenActionMenu(CurrentItem);
-                    return;
-                }
-
-                var player = Player.m_localPlayer;
-                if (player == null) return;
-                var written = PaperWriteConverter.PeelBlankToWritten(CurrentItem, customName: null, customDesc: newDesc, player);
-                UIPanels.InputDescPanel!.SetActive(false);
-                if (written != null)
-                {
-                    CurrentItem = written;
-                    UIPanels.OpenActionMenu(written);
-                }
-                else
-                    UIPanels.OpenActionMenu(CurrentItem);
-                return;
-            }
-
-            RewriteItemDesc(newDesc);
-            FlushWallSessionIfNeeded();
-            var item = CurrentItem;
-            UIPanels.InputDescPanel!.SetActive(false);
-            UIPanels.OpenActionMenu(item);
-        }
-
-        public static void ApplyRename(string newName)
-        {
-            if (CurrentItem == null) return;
-            if (!IsEditableItemContext(CurrentItem))
-            {
-                ValheimHudMessage.Show(Player.m_localPlayer, MessageHud.MessageType.Center,
-                    T(LKeys.MsgItemNotInInventoryApply));
-                UIPanels.CloseAllRenameEditingUi();
-                return;
-            }
-
-            if (PaperItem.IsBlankPaper(CurrentItem))
-            {
-                if (string.IsNullOrWhiteSpace(newName))
-                {
-                    UIPanels.InputNamePanel!.SetActive(false);
-                    UIPanels.OpenActionMenu(CurrentItem);
-                    return;
-                }
-
-                var player = Player.m_localPlayer;
-                if (player == null) return;
-                var written = PaperWriteConverter.PeelBlankToWritten(CurrentItem, customName: newName, customDesc: null, player);
-                UIPanels.InputNamePanel!.SetActive(false);
-                if (written != null)
-                {
-                    CurrentItem = written;
-                    UIPanels.OpenActionMenu(written);
-                }
-                else
-                    UIPanels.OpenActionMenu(CurrentItem);
-                return;
-            }
-
-            RenameItem(newName);
-            FlushWallSessionIfNeeded();
-            var item = CurrentItem;
-            UIPanels.InputNamePanel!.SetActive(false);
-            UIPanels.OpenActionMenu(item);
-        }
-
-        /// <summary>Apply name editor OK when the user confirmed field Reset (clears custom name; Cancel can still abort before OK).</summary>
-        public static void ApplyPendingNameReset()
-        {
-            if (CurrentItem == null) return;
-            if (!IsEditableItemContext(CurrentItem))
-            {
-                ValheimHudMessage.Show(Player.m_localPlayer, MessageHud.MessageType.Center,
-                    T(LKeys.MsgItemNotInInventoryApply));
-                UIPanels.CloseAllRenameEditingUi();
-                return;
-            }
-
-            resetName(CurrentItem);
-            FlushWallSessionIfNeeded();
-            var item = CurrentItem;
-            UIPanels.InputNamePanel!.SetActive(false);
-            UIPanels.OpenActionMenu(item);
-        }
-
-        /// <summary>Apply description editor OK when the user confirmed field Reset.</summary>
-        public static void ApplyPendingDescReset()
-        {
-            if (CurrentItem == null) return;
-            if (!IsEditableItemContext(CurrentItem))
-            {
-                ValheimHudMessage.Show(Player.m_localPlayer, MessageHud.MessageType.Center,
-                    T(LKeys.MsgItemNotInInventoryApply));
-                UIPanels.CloseAllRenameEditingUi();
-                return;
-            }
-
-            resetDesc(CurrentItem);
-            FlushWallSessionIfNeeded();
-            var item = CurrentItem;
-            UIPanels.InputDescPanel!.SetActive(false);
-            UIPanels.OpenActionMenu(item);
-        }
-
-        /// <summary>Apply crafted-by editor OK when the user confirmed field Reset (clears overrides).</summary>
-        public static void ApplyPendingCraftedByReset()
-        {
-            if (CurrentItem == null) return;
-            if (!IsEditableItemContext(CurrentItem))
-            {
-                ValheimHudMessage.Show(Player.m_localPlayer, MessageHud.MessageType.Center,
-                    T(LKeys.MsgItemNotInInventoryApply));
-                UIPanels.CloseAllRenameEditingUi();
-                return;
-            }
-
-            string oldDisplay = getCraftedByDisplay(CurrentItem);
-            CustomizeLibsAPI.ClearCraftedByOverrides(CurrentItem);
-            string newDisplay = CurrentItem.m_crafterName ?? "";
-            RenameEvents.RaiseCraftedByDisplayChanged(
-                Player.m_localPlayer,
-                CurrentItem,
-                CurrentItem.m_shared.m_name,
-                oldDisplay,
-                newDisplay);
-            FlushWallSessionIfNeeded();
-            var item = CurrentItem;
-            UIPanels.InputCraftedByPanel!.SetActive(false);
-            UIPanels.OpenActionMenu(item);
-        }
 
         public static bool CanChangeName(ItemDrop.ItemData? item, bool showError = false)
         {
@@ -824,62 +638,6 @@ namespace DrakeRenameit
                 return;
             item.m_crafterID = local.GetPlayerID();
             item.m_crafterName = local.GetPlayerName();
-        }
-
-        public static void OpenCraftedByEditor(ItemDrop.ItemData? item)
-        {
-            if (InventoryGui.instance == null) return;
-            if (item == null) return;
-            CurrentItem = item;
-            EnsureLocalPlayerCrafterIfAbsent(item);
-            UIPanels.ClearPendingFieldResets();
-            if (UIPanels.InputCraftedByPanel == null)
-                UIPanels.CreateCraftedByInput();
-            UIPanels.RenameCraftedByInput!.text = getCraftedByDisplay(item);
-            UIPanels.RefreshCraftedByLineLabelPicker(item);
-            UIPanels.InputCraftedByPanel!.SetActive(true);
-            UIPanels.EnsureInputBlocked();
-        }
-
-        public static void ApplyCraftedByLabel(string display)
-        {
-            if (CurrentItem == null) return;
-            if (!IsEditableItemContext(CurrentItem))
-            {
-                ValheimHudMessage.Show(Player.m_localPlayer, MessageHud.MessageType.Center,
-                    T(LKeys.MsgItemNotInInventoryApply));
-                UIPanels.CloseAllRenameEditingUi();
-                return;
-            }
-
-            EnsureLocalPlayerCrafterIfAbsent(CurrentItem);
-
-            string oldDisplay = getCraftedByDisplay(CurrentItem);
-            CustomizeLibsAPI.SetCraftedByDisplay(CurrentItem, display);
-
-            bool mayEditLineLabel = CraftedByLabelCustomizable ||
-                                    RenameitPermission.IsElevatedForOverrides(Player.m_localPlayer);
-            if (mayEditLineLabel)
-            {
-                var pending = UIPanels.CraftedByLineLabelPendingToken;
-                if (string.IsNullOrEmpty(pending))
-                    CustomizeLibsAPI.SetCraftedByLineLabel(CurrentItem, null);
-                else if (IsAllowedCustomCraftedByLineLabel(pending!))
-                    CustomizeLibsAPI.SetCraftedByLineLabel(CurrentItem, pending);
-            }
-
-            string newDisplay = string.IsNullOrEmpty(display) ? (CurrentItem.m_crafterName ?? "") : display;
-            RenameEvents.RaiseCraftedByDisplayChanged(
-                Player.m_localPlayer,
-                CurrentItem,
-                CurrentItem.m_shared.m_name,
-                oldDisplay,
-                newDisplay);
-
-            FlushWallSessionIfNeeded();
-            var item = CurrentItem;
-            UIPanels.InputCraftedByPanel!.SetActive(false);
-            UIPanels.OpenActionMenu(item);
         }
 
         /// <summary>True if the item is blocked by <see cref="RenameitConfig.ExcludedNames"/>, <see cref="RenameitConfig.ExcludedCategory"/>, or (when <see cref="RenameitConfig.ExcludeStacks"/>) stackable items. Does not consider <see cref="RenameitConfig.RenameAllowlist"/>.</summary>

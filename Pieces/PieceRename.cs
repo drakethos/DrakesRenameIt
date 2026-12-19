@@ -1,3 +1,4 @@
+using DrakesForge.Runtime;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -155,7 +156,7 @@ internal static class PieceRename
 
     static readonly Dictionary<int, string> CustomCategoryNames = new();
 
-    /// <summary>Vanilla categories by enum name; ones mods add through Jotunn (ItemShop's and so on) by their Jotunn name, not a number.</summary>
+    /// <summary>Vanilla categories by enum name; ones mods add through Forge's content API (ItemShop's and so on) by their Forge name, not a number.</summary>
     internal static string CategoryName(Piece.PieceCategory category)
     {
         if (Enum.IsDefined(typeof(Piece.PieceCategory), category))
@@ -165,12 +166,12 @@ internal static class PieceRename
         var name = category.ToString();
         try
         {
-            if (Jotunn.Managers.PieceManager.Instance.GetPieceCategoriesMap().TryGetValue(category, out var jotunn) && !string.IsNullOrEmpty(jotunn))
-                name = jotunn;
+            foreach (var kv in ForgeContent.GetPieceCategories())
+                if (kv.Value == category && !string.IsNullOrEmpty(kv.Key)) { name = kv.Key; break; }
         }
         catch
         {
-            // Jotunn API drift: keep the number
+            // Forge API drift: keep the number
         }
         CustomCategoryNames[(int)category] = name;
         return name;

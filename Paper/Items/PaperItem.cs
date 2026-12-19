@@ -213,6 +213,25 @@ internal static class PaperItem
         // so a config or server-synced change shows at once.
         DrakeModsLibs.Content.DrakeLocalization.Add("English", english);
         DrakeModsLibs.Content.DrakeLocalization.Add("Spanish", spanish);
+        EvictLocalizationCache();
+    }
+
+    private static readonly System.Reflection.FieldInfo? LocCacheField =
+        typeof(Localization).GetField("m_cache", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+    /// <summary>The game caches localized strings; a changed word must not keep showing the old text (the cache has EvictAll, not Clear).</summary>
+    private static void EvictLocalizationCache()
+    {
+        try
+        {
+            var game = Localization.instance;
+            var cache = game != null ? LocCacheField?.GetValue(game) : null;
+            cache?.GetType().GetMethod("EvictAll")?.Invoke(cache, null);
+        }
+        catch
+        {
+            // cosmetic: the next language setup refreshes it
+        }
     }
 
     private static string Or(string? value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback : value!.Trim();

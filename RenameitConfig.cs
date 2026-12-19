@@ -568,7 +568,7 @@ public static class RenameitConfig
             SectionExclusions, DisplayExclusions,
             "ExcludedNames",
             "",
-            "Comma-separated entries: Jotunn Token ($item_...) OR Item spawn name (AxeStone) OR English display name. Admins/VIP ignore when AdminOverride is on. See ExcludedCategory and RenameAllowlist.");
+            "Comma-separated entries: item token ($item_...) OR Item spawn name (AxeStone) OR English display name. Admins/VIP ignore when AdminOverride is on. See ExcludedCategory and RenameAllowlist.");
 
         _excludedCategory = _drakeConfigSync.BindSynced(config, 
             SectionExclusions, DisplayExclusions,
@@ -725,7 +725,7 @@ public static class RenameitConfig
             SectionUI, DisplayUI,
             "UseToolkitUi",
             true,
-            "Use the new Item Workshop panel (UI Toolkit) for the Rename tab. Turn off to get the old wood popups back. Per-client; applies the next time the menu opens.");
+            "No longer used: the Item Workshop (UI Toolkit) is the only look in this build. Kept so existing configs stay valid.");
 
         _showPreviewCard = _drakeConfigSync.BindClientOnly(config,
             SectionUI, DisplayUI,

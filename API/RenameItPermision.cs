@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Configuration;
 using HarmonyLib;
-using Jotunn.Managers;
 using DrakeModsLibs.Sync;
 
 namespace DrakeRenameit.API;
@@ -97,7 +96,7 @@ public static class RenameitPermission
         return IsValheimAdmin(player);
     }
 
-    /// <summary>Valheim server admin (adminlist / Jotunn-synced), independent of VIP-only mode.</summary>
+    /// <summary>Valheim server admin (adminlist), independent of VIP-only mode.</summary>
     public static bool IsValheimAdmin(Player? player) => IsAdminSafe(player);
 
     /// <summary>Subscribe to ServerSync config updates; call once from <see cref="RenameitConfig.Bind"/>.</summary>
@@ -226,7 +225,7 @@ public static class RenameitPermission
 
     /// <summary>
     /// True when the player is a Valheim server admin (adminlist entries are socket/Steam IDs, not character names).
-    /// Local player: uses Jotunn's <see cref="SynchronizationManager.PlayerIsAdmin"/> (synced from server on clients).
+    /// Local player: uses Valheim's own <c>ZNet.LocalPlayerIsAdminOrHost</c> (the server sends clients the admin list).
     /// </summary>
     public static bool IsAdminSafe(Player? player)
     {
@@ -234,7 +233,7 @@ public static class RenameitPermission
             return false;
 
         if (player == Player.m_localPlayer)
-            return SynchronizationManager.Instance != null && SynchronizationManager.Instance.PlayerIsAdmin;
+            return DrakeModsLibs.Permissions.DrakePlayerIdentity.IsValheimAdmin(player);
 
         return IsValheimAdminForRemotePlayer(player);
     }

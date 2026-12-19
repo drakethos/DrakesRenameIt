@@ -8,9 +8,7 @@ using DrakeRenameit.Paper.Functionality;
 using DrakeRenameit.Paper.Items;
 using DrakeRenameit.UI;
 using HarmonyLib;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 
 namespace DrakeRenameit.Paper.Pieces;
@@ -207,13 +205,13 @@ internal static class PaperWrittenPlace
     internal static void Register(ManualLogSource log)
     {
         _log = log;
-        PrefabManager.OnVanillaPrefabsAvailable -= Add;
-        PrefabManager.OnVanillaPrefabsAvailable += Add;
+        ForgeContent.PrefabsAvailable -= Add;
+        ForgeContent.PrefabsAvailable += Add;
     }
 
     private static void Add()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= Add;
+        ForgeContent.PrefabsAvailable -= Add;
         try
         {
             if (!RenameitConfig.PaperEnabled || !RenameitConfig.PaperPlaceEnabled)
@@ -221,13 +219,8 @@ internal static class PaperWrittenPlace
 
             AddLocalization();
 
-            var table = new CustomPieceTable(PieceTableName, new PieceTableConfig
-            {
-                // Valheim 1.0: categories live on pieces; UseCategories is obsolete in Jotunn.
-                CanRemovePieces = true,
-            });
-            PieceManager.Instance.AddPieceTable(table);
-            PaperPieceTables.Harden(table.PieceTable);
+            var table = ForgeContent.AddPieceTable(PieceTableName, canRemovePieces: true);
+            PaperPieceTables.Harden(table);
 
             var icon = PaperItem.GetWrittenIconSprite() ?? PaperItem.GetBlankIconSprite();
             RegisterNote(NoteVertical, wall: true, icon);
@@ -246,20 +239,20 @@ internal static class PaperWrittenPlace
     {
         var nameTok = wall ? "$piece_drakes_paper_note_v" : "$piece_drakes_paper_note_f";
         var descTok = wall ? "$piece_drakes_paper_note_v_desc" : "$piece_drakes_paper_note_f_desc";
-        var config = new PieceConfig
+        var config = new ForgePieceConfig
         {
             Name = nameTok,
             Description = descTok,
             Enabled = true,
             PieceTable = PieceTableName,
             Category = "Misc",
-            Requirements = Array.Empty<RequirementConfig>(),
+            Requirements = Array.Empty<ForgeRequirement>(),
         };
         if (icon != null)
             config.Icon = icon;
 
-        var piece = new CustomPiece(prefab, "sign", config);
-        PieceManager.Instance.AddPiece(piece);
+        var piece = new ForgePiece(prefab, "sign", config);
+        ForgeContent.AddPiece(piece);
         var go = piece.PiecePrefab;
         if (go == null)
             return;
@@ -296,7 +289,7 @@ internal static class PaperWrittenPlace
         if (shared == null || writtenDrop?.m_itemData == null)
             return;
 
-        var table = PieceManager.Instance.GetPieceTable(PieceTableName);
+        var table = ForgeContent.GetPieceTable(PieceTableName);
         if (table == null)
             return;
 
@@ -334,7 +327,7 @@ internal static class PaperWrittenPlace
         if (shared == null || printedDrop?.m_itemData == null)
             return;
 
-        var table = PieceManager.Instance.GetPieceTable(PieceTableName);
+        var table = ForgeContent.GetPieceTable(PieceTableName);
         if (table == null)
             return;
 
@@ -396,21 +389,21 @@ internal static class PaperWrittenPlace
 
     private static ItemDrop? GetWrittenItemDrop()
     {
-        var prefab = PrefabManager.Instance.GetPrefab(PaperItem.WrittenPrefabName)
+        var prefab = ForgeContent.GetPrefab(PaperItem.WrittenPrefabName)
                      ?? ObjectDB.instance?.GetItemPrefab(PaperItem.WrittenPrefabName);
         return prefab?.GetComponent<ItemDrop>();
     }
 
     private static ItemDrop? GetPrintedItemDrop()
     {
-        var prefab = PrefabManager.Instance.GetPrefab(PaperItem.PrintedPrefabName)
+        var prefab = ForgeContent.GetPrefab(PaperItem.PrintedPrefabName)
                      ?? ObjectDB.instance?.GetItemPrefab(PaperItem.PrintedPrefabName);
         return prefab?.GetComponent<ItemDrop>();
     }
 
     private static ItemDrop? GetBlankItemDrop()
     {
-        var prefab = PrefabManager.Instance.GetPrefab(PaperItem.PrefabName)
+        var prefab = ForgeContent.GetPrefab(PaperItem.PrefabName)
                      ?? ObjectDB.instance?.GetItemPrefab(PaperItem.PrefabName);
         return prefab?.GetComponent<ItemDrop>();
     }
@@ -452,7 +445,7 @@ internal static class PaperWrittenPlace
             return false;
         try
         {
-            var table = PieceManager.Instance?.GetPieceTable(PieceTableName);
+            var table = ForgeContent.GetPieceTable(PieceTableName);
             return table != null && ReferenceEquals(shared.m_buildPieces, table);
         }
         catch
@@ -531,7 +524,7 @@ internal static class PaperWrittenPlace
         if (item.m_shared != null)
             InstallPlaceToolAttack(item.m_shared);
         var table = item.m_shared?.m_buildPieces
-                    ?? PieceManager.Instance.GetPieceTable(PieceTableName);
+                    ?? ForgeContent.GetPieceTable(PieceTableName);
         if (table == null)
         {
             _log?.LogWarning("[Paper] Written place table missing.");
@@ -617,7 +610,7 @@ internal static class PaperWrittenPlace
             return false;
 
         // Keep table on this shared data.
-        var table = PieceManager.Instance.GetPieceTable(PieceTableName);
+        var table = ForgeContent.GetPieceTable(PieceTableName);
         if (table != null)
             item.m_shared.m_buildPieces = table;
 
@@ -655,7 +648,7 @@ internal static class PaperWrittenPlace
 
     private static bool InOurPlaceMode(Player player)
     {
-        var table = PieceManager.Instance.GetPieceTable(PieceTableName);
+        var table = ForgeContent.GetPieceTable(PieceTableName);
         if (table == null || player == null)
             return false;
         if (BuildPiecesField == null)
@@ -673,7 +666,7 @@ internal static class PaperWrittenPlace
 
     private static void SelectOrientation(Player player, int orient)
     {
-        var table = PieceManager.Instance.GetPieceTable(PieceTableName);
+        var table = ForgeContent.GetPieceTable(PieceTableName);
         var pieces = GetTablePieces(table);
         if (pieces == null || pieces.Count == 0)
             return;
@@ -848,17 +841,19 @@ internal static class PaperWrittenPlace
 
     private static void AddLocalization()
     {
-        var loc = LocalizationManager.Instance.GetLocalization();
-        loc.AddTranslation("English", "piece_drakes_paper_note_v", "Written Page (wall)");
-        loc.AddTranslation("English", "piece_drakes_paper_note_v_desc", "Pin your Written Page on a wall.");
-        loc.AddTranslation("English", "piece_drakes_paper_note_f", "Written Page (flat)");
-        loc.AddTranslation("English", "piece_drakes_paper_note_f_desc", "Lay your Written Page flat.");
-        loc.AddTranslation("English", "piece_drakes_paper_make_public", "Make public");
-        loc.AddTranslation("English", "piece_drakes_paper_make_private", "Make private");
-        loc.AddTranslation("English", "piece_drakes_paper_now_public", "Public — anyone can take this.");
-        loc.AddTranslation("English", "piece_drakes_paper_now_private", "Private.");
-        loc.AddTranslation("English", "piece_drakes_paper_edit", "Edit");
-        loc.AddTranslation("English", "piece_drakes_paper_edit_options", "Edit page");
+        DrakeModsLibs.Content.DrakeLocalization.Add("English", new Dictionary<string, string>
+        {
+            ["piece_drakes_paper_note_v"] = "Written Page (wall)",
+            ["piece_drakes_paper_note_v_desc"] = "Pin your Written Page on a wall.",
+            ["piece_drakes_paper_note_f"] = "Written Page (flat)",
+            ["piece_drakes_paper_note_f_desc"] = "Lay your Written Page flat.",
+            ["piece_drakes_paper_make_public"] = "Make public",
+            ["piece_drakes_paper_make_private"] = "Make private",
+            ["piece_drakes_paper_now_public"] = "Public — anyone can take this.",
+            ["piece_drakes_paper_now_private"] = "Private.",
+            ["piece_drakes_paper_edit"] = "Edit",
+            ["piece_drakes_paper_edit_options"] = "Edit page",
+        });
     }
 
     [HarmonyPatch]

@@ -6,10 +6,7 @@ using System.IO;
 using BepInEx.Logging;
 using DrakeModsLibs.API;
 using DrakeRenameit.Paper.Pieces;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
-using Jotunn.Utils;
+using DrakesForge.Runtime;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -62,13 +59,13 @@ internal static class PaperItem
     {
         _log = log;
         _pluginDir = pluginDirectory ?? "";
-        PrefabManager.OnVanillaPrefabsAvailable -= AddPaperItems;
-        PrefabManager.OnVanillaPrefabsAvailable += AddPaperItems;
+        ForgeContent.PrefabsAvailable -= AddPaperItems;
+        ForgeContent.PrefabsAvailable += AddPaperItems;
     }
 
     private static void AddPaperItems()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= AddPaperItems;
+        ForgeContent.PrefabsAvailable -= AddPaperItems;
 
         try
         {
@@ -88,7 +85,7 @@ internal static class PaperItem
     {
         var icon = PaperAssets.BlankIcon;
 
-        var itemConfig = new ItemConfig
+        var itemConfig = new ForgeItemConfig
         {
             Name = TokenName,
             Description = TokenDesc,
@@ -100,11 +97,11 @@ internal static class PaperItem
 
         ApplyRecipeFromConfig(itemConfig);
 
-        var paper = new CustomItem(PrefabName, CloneSource, itemConfig);
+        var paper = new ForgeItem(PrefabName, CloneSource, itemConfig);
         SanitizeItemDrop(paper, TokenName, TokenDesc, maxStack: RenameitConfig.BlankPaperStackSize);
-        // Attach mesh before AddItem — Jotunn/ObjectDB must register the dressed prefab.
+        // Attach mesh before AddItem — ForgeContent/ObjectDB must register the dressed prefab.
         BuildPaper2Visual(paper.ItemPrefab, written: false);
-        ItemManager.Instance.AddItem(paper);
+        ForgeContent.AddItem(paper);
 
         if (paper.ItemDrop?.m_itemData != null)
             paper.ItemDrop.m_itemData.m_dropPrefab = paper.ItemPrefab;
@@ -118,7 +115,7 @@ internal static class PaperItem
     {
         var icon = PaperAssets.WrittenIcon;
 
-        var itemConfig = new ItemConfig
+        var itemConfig = new ForgeItemConfig
         {
             Name = TokenWrittenName,
             Description = TokenWrittenDesc,
@@ -129,12 +126,12 @@ internal static class PaperItem
             itemConfig.Icon = icon;
 
         // Not craftable from stations ΓÇö created by peel-write only.
-        // Jotunn still needs an item; leave requirements empty and Enabled only controls visibility in some UIs.
+        // Forge still needs an item; leave requirements empty and Enabled only controls visibility in some UIs.
 
-        var paper = new CustomItem(WrittenPrefabName, CloneSource, itemConfig);
+        var paper = new ForgeItem(WrittenPrefabName, CloneSource, itemConfig);
         SanitizeItemDrop(paper, TokenWrittenName, TokenWrittenDesc, maxStack: 1);
         BuildPaper2Visual(paper.ItemPrefab, written: true);
-        ItemManager.Instance.AddItem(paper);
+        ForgeContent.AddItem(paper);
 
         if (paper.ItemDrop?.m_itemData != null)
             paper.ItemDrop.m_itemData.m_dropPrefab = paper.ItemPrefab;
@@ -146,7 +143,7 @@ internal static class PaperItem
     {
         var icon = PaperAssets.WrittenIcon;
 
-        var itemConfig = new ItemConfig
+        var itemConfig = new ForgeItemConfig
         {
             Name = TokenPrintedName,
             Description = TokenPrintedDesc,
@@ -156,10 +153,10 @@ internal static class PaperItem
         if (icon != null)
             itemConfig.Icon = icon;
 
-        var paper = new CustomItem(PrintedPrefabName, CloneSource, itemConfig);
+        var paper = new ForgeItem(PrintedPrefabName, CloneSource, itemConfig);
         SanitizeItemDrop(paper, TokenPrintedName, TokenPrintedDesc, maxStack: RenameitConfig.PrintedPaperStackSize);
         BuildPaper2Visual(paper.ItemPrefab, written: true);
-        ItemManager.Instance.AddItem(paper);
+        ForgeContent.AddItem(paper);
 
         if (paper.ItemDrop?.m_itemData != null)
             paper.ItemDrop.m_itemData.m_dropPrefab = paper.ItemPrefab;
@@ -203,7 +200,6 @@ internal static class PaperItem
             ("item_drakes_paper_print_desc", "printedDesc", Or(RenameitConfig.PrintedPaperDescription, "A printed copy of a written page. Stackable; text is locked unless you have override.")),
         };
 
-        var loc = LocalizationManager.Instance.GetLocalization();
         var english = new Dictionary<string, string>();
         var spanish = new Dictionary<string, string>();
         foreach (var (token, which, text) in entries)
@@ -211,42 +207,23 @@ internal static class PaperItem
             english[token] = text;
             // a server's own text applies in every language; the shipped default is translated
             spanish[token] = RenameitConfig.PaperTextIsDefault(which) ? SpanishDefaults[token] : text;
-            loc.AddTranslation("English", token, english[token]);
-            loc.AddTranslation("Spanish", token, spanish[token]);
         }
 
-        // Jotunn only copies its table into the game on language setup; after that, config changes (live or
-        // server-synced) need the game's own table and cache updated or the old name sticks. The game's table holds
-        // the selected language only; languages without a translation fall back to English.
-        var selected = Localization.instance != null ? Localization.instance.GetSelectedLanguage() : "English";
-        PushToGameLocalization(string.Equals(selected, "Spanish", StringComparison.OrdinalIgnoreCase) ? spanish : english);
+        // DrakeLocalization puts the words into the game's table now and again at every language setup (English fills gaps),
+        // so a config or server-synced change shows at once.
+        DrakeModsLibs.Content.DrakeLocalization.Add("English", english);
+        DrakeModsLibs.Content.DrakeLocalization.Add("Spanish", spanish);
     }
 
     private static string Or(string? value, string fallback) => string.IsNullOrWhiteSpace(value) ? fallback : value!.Trim();
 
-    private static readonly System.Reflection.FieldInfo? LocTranslationsField =
-        typeof(Localization).GetField("m_translations", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-    private static readonly System.Reflection.FieldInfo? LocCacheField =
-        typeof(Localization).GetField("m_cache", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
-
-    private static void PushToGameLocalization(Dictionary<string, string> words)
-    {
-        var game = Localization.instance;
-        if (game == null || LocTranslationsField?.GetValue(game) is not Dictionary<string, string> table)
-            return;
-        foreach (var kv in words)
-            table[kv.Key] = kv.Value;
-        var cache = LocCacheField?.GetValue(game);
-        cache?.GetType().GetMethod("EvictAll")?.Invoke(cache, null);
-    }
-
-    private static void ApplyRecipeFromConfig(ItemConfig itemConfig)
+    private static void ApplyRecipeFromConfig(ForgeItemConfig itemConfig)
     {
         var station = RenameitConfig.PaperCraftingStation?.Trim() ?? "";
         itemConfig.CraftingStation = string.IsNullOrEmpty(station) ? null : station;
 
         foreach (var (prefab, amount) in ParseCost(RenameitConfig.PaperCost))
-            itemConfig.AddRequirement(prefab, amount);
+            itemConfig.AddRequirement(new ForgeRequirement(prefab, amount));
     }
 
     internal static List<(string PrefabName, int Amount)> ParseCost(string? raw)
@@ -291,7 +268,7 @@ internal static class PaperItem
         return list;
     }
 
-    private static void SanitizeItemDrop(CustomItem paper, string tokenName, string tokenDesc, int maxStack)
+    private static void SanitizeItemDrop(ForgeItem paper, string tokenName, string tokenDesc, int maxStack)
     {
         var drop = paper.ItemDrop;
         if (drop?.m_itemData?.m_shared == null)
@@ -890,7 +867,7 @@ internal static class PaperItem
 
         foreach (var name in donors)
         {
-            var go = PrefabManager.Instance?.GetPrefab(name);
+            var go = ForgeContent.GetPrefab(name);
             if (go == null && ZNetScene.instance != null)
             {
                 try { go = ZNetScene.instance.GetPrefab(name); }

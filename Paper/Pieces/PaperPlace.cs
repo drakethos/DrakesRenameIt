@@ -1,9 +1,8 @@
 using System;
+using System.Collections.Generic;
 using BepInEx.Logging;
 using DrakeRenameit.Paper.Items;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 
 namespace DrakeRenameit.Paper.Pieces;
@@ -26,13 +25,13 @@ internal static class PaperPlace
     internal static void Register(ManualLogSource log)
     {
         _log = log;
-        PrefabManager.OnVanillaPrefabsAvailable -= AddPieces;
-        PrefabManager.OnVanillaPrefabsAvailable += AddPieces;
+        ForgeContent.PrefabsAvailable -= AddPieces;
+        ForgeContent.PrefabsAvailable += AddPieces;
     }
 
     private static void AddPieces()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= AddPieces;
+        ForgeContent.PrefabsAvailable -= AddPieces;
 
         try
         {
@@ -80,7 +79,7 @@ internal static class PaperPlace
         Sprite? icon,
         bool placeable)
     {
-        var config = new PieceConfig
+        var config = new ForgePieceConfig
         {
             Name = nameTok,
             Description = descTok,
@@ -92,14 +91,14 @@ internal static class PaperPlace
             CraftingStation = "",
             Requirements = new[]
             {
-                new RequirementConfig(PaperItem.PrefabName, cost, 0, true),
+                new ForgeRequirement(PaperItem.PrefabName, cost, 0, true),
             },
         };
         if (icon != null)
             config.Icon = icon;
 
-        var piece = new CustomPiece(prefab, clone, config);
-        PieceManager.Instance.AddPiece(piece);
+        var piece = new ForgePiece(prefab, clone, config);
+        ForgeContent.AddPiece(piece);
         var go = piece.PiecePrefab;
         if (go == null)
             return;
@@ -118,7 +117,7 @@ internal static class PaperPlace
     private static void RegisterStack(Sprite? icon, bool placeable)
     {
         var stackCost = Math.Max(1, RenameitConfig.BlankPaperStackSize);
-        var config = new PieceConfig
+        var config = new ForgePieceConfig
         {
             Name = "$piece_drakes_paper_stack",
             Description = "$piece_drakes_paper_stack_desc",
@@ -129,14 +128,14 @@ internal static class PaperPlace
             CraftingStation = "",
             Requirements = new[]
             {
-                new RequirementConfig(PaperItem.PrefabName, stackCost, 0, true),
+                new ForgeRequirement(PaperItem.PrefabName, stackCost, 0, true),
             },
         };
         if (icon != null)
             config.Icon = icon;
 
-        var piece = new CustomPiece(PaperStack, "sign", config);
-        PieceManager.Instance.AddPiece(piece);
+        var piece = new ForgePiece(PaperStack, "sign", config);
+        ForgeContent.AddPiece(piece);
         var go = piece.PiecePrefab;
         if (go == null)
             return;
@@ -207,23 +206,26 @@ internal static class PaperPlace
 
     private static void AddLocalization()
     {
-        var loc = LocalizationManager.Instance.GetLocalization();
         var stack = Math.Max(1, RenameitConfig.BlankPaperStackSize);
 
-        loc.AddTranslation("English", "piece_drakes_paper_blank_u", "Blank Paper (wall)");
-        loc.AddTranslation("English", "piece_drakes_paper_blank_u_desc", "Hang a blank sheet on a wall. Costs 1 Piece of Paper.");
-        loc.AddTranslation("English", "piece_drakes_paper_blank_l", "Blank Paper (flat)");
-        loc.AddTranslation("English", "piece_drakes_paper_blank_l_desc", "Lay a blank sheet flat on a table or floor. Costs 1 Piece of Paper.");
-        loc.AddTranslation("English", "piece_drakes_paper_stack", "Paper Stack");
-        loc.AddTranslation("English", "piece_drakes_paper_stack_desc",
-            $"A tidy pile of blank paper. Costs {stack} Piece of Paper.");
+        DrakeModsLibs.Content.DrakeLocalization.Add("English", new Dictionary<string, string>
+        {
+            ["piece_drakes_paper_blank_u"] = "Blank Paper (wall)",
+            ["piece_drakes_paper_blank_u_desc"] = "Hang a blank sheet on a wall. Costs 1 Piece of Paper.",
+            ["piece_drakes_paper_blank_l"] = "Blank Paper (flat)",
+            ["piece_drakes_paper_blank_l_desc"] = "Lay a blank sheet flat on a table or floor. Costs 1 Piece of Paper.",
+            ["piece_drakes_paper_stack"] = "Paper Stack",
+            ["piece_drakes_paper_stack_desc"] = $"A tidy pile of blank paper. Costs {stack} Piece of Paper.",
+        });
+        DrakeModsLibs.Content.DrakeLocalization.Add("Spanish", new Dictionary<string, string>
+        {
+            ["piece_drakes_paper_blank_u"] = "Papel en blanco (vertical)",
+            ["piece_drakes_paper_blank_u_desc"] = "Hoja decorativa en la pared. Cuesta 1 Piece of Paper.",
+            ["piece_drakes_paper_blank_l"] = "Papel en blanco (plano)",
+            ["piece_drakes_paper_blank_l_desc"] = "Hoja decorativa plana. Cuesta 1 Piece of Paper.",
+            ["piece_drakes_paper_stack"] = "Pila de papel",
+            ["piece_drakes_paper_stack_desc"] = $"Una pila de papel en blanco. Cuesta {stack} Piece of Paper.",
+        });
 
-        loc.AddTranslation("Spanish", "piece_drakes_paper_blank_u", "Papel en blanco (vertical)");
-        loc.AddTranslation("Spanish", "piece_drakes_paper_blank_u_desc", "Hoja decorativa en la pared. Cuesta 1 Piece of Paper.");
-        loc.AddTranslation("Spanish", "piece_drakes_paper_blank_l", "Papel en blanco (plano)");
-        loc.AddTranslation("Spanish", "piece_drakes_paper_blank_l_desc", "Hoja decorativa plana. Cuesta 1 Piece of Paper.");
-        loc.AddTranslation("Spanish", "piece_drakes_paper_stack", "Pila de papel");
-        loc.AddTranslation("Spanish", "piece_drakes_paper_stack_desc",
-            $"Una pila de papel en blanco. Cuesta {stack} Piece of Paper.");
     }
 }

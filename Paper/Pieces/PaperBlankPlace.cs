@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using BepInEx.Logging;
 using HarmonyLib;
-using Jotunn.Configs;
-using Jotunn.Entities;
-using Jotunn.Managers;
+using DrakesForge.Runtime;
 using UnityEngine;
 using DrakeRenameit.Paper.Items;
 using DrakeRenameit.UI;
@@ -62,7 +60,7 @@ internal static class PaperBlankPlace
 
     internal static bool IsInPlaceMode(Player? player)
     {
-        var table = PieceManager.Instance?.GetPieceTable(PieceTableName);
+        var table = ForgeContent.GetPieceTable(PieceTableName);
         if (table == null || player == null || BuildPiecesField == null)
             return false;
         return ReferenceEquals(BuildPiecesField.GetValue(player) as PieceTable, table);
@@ -80,13 +78,13 @@ internal static class PaperBlankPlace
     internal static void Register(ManualLogSource log)
     {
         _log = log;
-        PrefabManager.OnVanillaPrefabsAvailable -= Add;
-        PrefabManager.OnVanillaPrefabsAvailable += Add;
+        ForgeContent.PrefabsAvailable -= Add;
+        ForgeContent.PrefabsAvailable += Add;
     }
 
     private static void Add()
     {
-        PrefabManager.OnVanillaPrefabsAvailable -= Add;
+        ForgeContent.PrefabsAvailable -= Add;
         try
         {
             if (!RenameitConfig.PaperEnabled)
@@ -100,12 +98,8 @@ internal static class PaperBlankPlace
 
             _refund = BuildRefund();
 
-            var table = new CustomPieceTable(PieceTableName, new PieceTableConfig
-            {
-                CanRemovePieces = true,
-            });
-            PieceManager.Instance.AddPieceTable(table);
-            PaperPieceTables.Harden(table.PieceTable);
+            var table = ForgeContent.AddPieceTable(PieceTableName, canRemovePieces: true);
+            PaperPieceTables.Harden(table);
 
             // Both sheets always exist. The dropdown filters selection at place time so a
             // server sync of Vertical Only / Horizontal Only / Both applies without a restart.
@@ -125,22 +119,22 @@ internal static class PaperBlankPlace
     {
         var nameTok = wall ? "$piece_drakes_paper_blank_u" : "$piece_drakes_paper_blank_l";
         var descTok = wall ? "$piece_drakes_paper_blank_u_desc" : "$piece_drakes_paper_blank_l_desc";
-        var config = new PieceConfig
+        var config = new ForgePieceConfig
         {
             Name = nameTok,
             Description = descTok,
             Enabled = true,
             PieceTable = PieceTableName,
             Category = "Misc",
-            Requirements = Array.Empty<RequirementConfig>(),
+            Requirements = Array.Empty<ForgeRequirement>(),
         };
         if (icon != null)
             config.Icon = icon;
 
         // Always clone sign so wall vs flat visuals are applied explicitly (cloning hammer
         // upright/flat can lose the vertical variant if that prefab is not ready yet).
-        var piece = new CustomPiece(prefab, "sign", config);
-        PieceManager.Instance.AddPiece(piece);
+        var piece = new ForgePiece(prefab, "sign", config);
+        ForgeContent.AddPiece(piece);
         var go = piece.PiecePrefab;
         if (go == null)
             return;
@@ -166,7 +160,7 @@ internal static class PaperBlankPlace
 
     private static Piece.Requirement[] BuildRefund()
     {
-        var prefab = PrefabManager.Instance.GetPrefab(PaperItem.PrefabName)
+        var prefab = ForgeContent.GetPrefab(PaperItem.PrefabName)
                      ?? ObjectDB.instance?.GetItemPrefab(PaperItem.PrefabName);
         var drop = prefab?.GetComponent<ItemDrop>();
         if (drop == null)
@@ -189,7 +183,7 @@ internal static class PaperBlankPlace
 
     private static void DetachBlankItem()
     {
-        var prefab = PrefabManager.Instance.GetPrefab(PaperItem.PrefabName)
+        var prefab = ForgeContent.GetPrefab(PaperItem.PrefabName)
                      ?? ObjectDB.instance?.GetItemPrefab(PaperItem.PrefabName);
         var drop = prefab?.GetComponent<ItemDrop>();
         if (drop?.m_itemData != null)
@@ -216,12 +210,6 @@ internal static class PaperBlankPlace
             return;
         }
 
-        if (DrakeRenameit.ShowUnlockButton(item))
-        {
-            UIPanels.OpenUnlockMenuFromInventory(item);
-            return;
-        }
-
         if (!DrakeRenameit.AnyInventoryActionAvailable(item))
         {
             if (RenameitConfig.ShowDenialUi)
@@ -233,8 +221,8 @@ internal static class PaperBlankPlace
             return;
         }
 
-        // Action menu is the rename/write hub for blank paper.
-        UIPanels.OpenActionMenu(item);
+        // The Item Workshop is the rename/write hub for blank paper (it handles the unlock state itself).
+        global::DrakeRenameit.UI.Toolkit.WorkshopPanel.Show(item);
     }
 
     private static int AllowedOrientIndex() =>
@@ -255,7 +243,7 @@ internal static class PaperBlankPlace
 
     private static void SelectOrientation(Player player, int orient)
     {
-        var table = PieceManager.Instance.GetPieceTable(PieceTableName);
+        var table = ForgeContent.GetPieceTable(PieceTableName);
         var pieces = GetTablePieces(table);
         if (pieces == null || pieces.Count == 0)
             return;
@@ -375,7 +363,7 @@ internal static class PaperBlankPlace
         if (item?.m_shared == null)
             return false;
 
-        var table = PieceManager.Instance.GetPieceTable(PieceTableName);
+        var table = ForgeContent.GetPieceTable(PieceTableName);
         if (table != null)
             item.m_shared.m_buildPieces = table;
 
